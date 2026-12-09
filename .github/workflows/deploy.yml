@@ -1,3 +1,4 @@
+
 name: Deploy website to StackCP
 
 on:
@@ -10,17 +11,23 @@ jobs:
   deploy:
     name: Deploy static website
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy files to StackCP via FTP
+      - name: Deploy files to StackCP via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          security: loose
           server-dir: ${{ secrets.FTP_TARGET_DIR }}
+          timeout: 60000
           exclude: |
             **/.git*
             **/.git*/**
