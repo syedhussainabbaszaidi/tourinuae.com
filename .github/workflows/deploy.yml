@@ -10,27 +10,27 @@ jobs:
   deploy:
     name: Deploy static website
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Deploy files to StackCP via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Deploy files to StackCP via lftp FTPS
+        uses: PilarJ/lftp-ftps-deploy@v1
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          security: loose
           server-dir: ${{ secrets.FTP_TARGET_DIR }}
-          timeout: 60000
           exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            .github/**
-            assets/**
-            assets/
+            ^\\.git
+            ^\\.github/
+            ^node_modules/
+            ^assets/
+          parallel: 2
+          max-retries: 3
