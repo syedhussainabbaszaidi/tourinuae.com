@@ -23,12 +23,5 @@ jobs:
         run: npm install
       - name: Build static Next.js site
         run: npm run build
-      - name: Verify exported pages and assets
-        run: |
-          test -f out/index.html
-          test -f out/abu-dhabi-tickets.html
-          test -f out/assets/css/style.css
-          test -f out/assets/js/main.js
-          test -f out/sitemap.xml
-          test -f out/.htaccess
-          echo "Static export files verified."
+      - name: Verify all exported pages, links and assets
+        run: node scripts/verify-export.mjs
