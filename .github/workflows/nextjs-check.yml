@@ -1,0 +1,35 @@
+name: Next.js migration build check
+
+on:
+  push:
+    branches:
+      - nextjs-migration
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Build static Next.js site
+        run: npm run build
+      - name: Verify exported pages and assets
+        run: |
+          test -f out/index.html
+          test -f out/abu-dhabi-tickets.html
+          test -f out/assets/css/style.css
+          test -f out/assets/js/main.js
+          test -f out/sitemap.xml
+          test -f out/.htaccess
+          echo "Static export files verified."
