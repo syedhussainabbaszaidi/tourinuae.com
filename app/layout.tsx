@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import './globals.css';
+import ClientNavigation from '../components/client-navigation';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://tourinuae.com'),
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link href="/assets/css/style.css" rel="stylesheet" />
       </head>
       <body>
+        <ClientNavigation />
         {children}
         <Script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" strategy="afterInteractive" />
         <Script src="/assets/js/main.js" strategy="afterInteractive" />
