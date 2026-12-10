@@ -1,4 +1,4 @@
-name: Deploy website to StackCP
+name: Deploy Next.js static website to StackCP
 
 on:
   push:
@@ -8,29 +8,44 @@ on:
 
 jobs:
   deploy:
-    name: Deploy static website
+    name: Build and deploy Next.js export
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Deploy files to StackCP via lftp FTPS
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build static Next.js website
+        run: npm run build
+
+      - name: Verify export
+        run: |
+          test -f out/index.html
+          test -f out/abu-dhabi-tickets.html
+          test -f out/assets/css/style.css
+          test -f out/assets/js/main.js
+          test -f out/sitemap.xml
+          test -f out/.htaccess
+
+      - name: Deploy exported website to StackCP via FTPS
         uses: PilarJ/lftp-ftps-deploy@v1
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./out/
           server-dir: ${{ secrets.FTP_TARGET_DIR }}
-          exclude: |
-            ^\.git
-            ^\.github/
-            ^node_modules/
-            ^assets/
           parallel: 2
           max-retries: 3
