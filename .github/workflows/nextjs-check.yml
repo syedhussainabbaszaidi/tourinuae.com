@@ -1,0 +1,27 @@
+name: Next.js migration build check
+
+on:
+  push:
+    branches:
+      - nextjs-migration
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build static Next.js site
+        run: npm run build
+      - name: Verify all exported pages, links and assets
+        run: node scripts/verify-export.mjs
