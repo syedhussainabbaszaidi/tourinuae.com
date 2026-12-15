@@ -167,3 +167,10 @@
   .ti-chat-onboard{padding:25px 20px 20px}
   .ti-chat-onboard h3{font-size:23px}
 }
+
+
+.ti-chat-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;margin:12px 0 8px;border:1px solid #eee5d8;border-radius:13px;background:#fff}
+.ti-chat-more span{width:100%;font-size:12px;font-weight:600;color:#675b4b}
+.ti-chat-more button{border:0;border-radius:9px;padding:9px 12px;background:#b88b4a;color:#fff;font:600 11px 'Outfit',sans-serif;cursor:pointer}
+.ti-chat-more button+button{background:#f5efe5;color:#6f5631}
+.ti-chat-root[dir="rtl"] .ti-chat-more{justify-content:flex-start;text-align:right}
