@@ -174,3 +174,11 @@
 .ti-chat-more button{border:0;border-radius:9px;padding:9px 12px;background:#b88b4a;color:#fff;font:600 11px 'Outfit',sans-serif;cursor:pointer}
 .ti-chat-more button+button{background:#f5efe5;color:#6f5631}
 .ti-chat-root[dir="rtl"] .ti-chat-more{justify-content:flex-start;text-align:right}
+
+/* WhatsApp booking action shown after a safari is selected in the chatbot */
+.ti-chat-wa-wrap{display:flex;flex-direction:column;gap:7px;margin:2px 0 16px 32px;max-width:calc(100% - 32px)}
+.ti-chat-wa{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 15px;border-radius:11px;background:#20a95a;color:#fff;text-decoration:none;font:600 13px 'Outfit',sans-serif;box-shadow:0 5px 15px rgba(32,169,90,.18);transition:background .2s,transform .2s}
+.ti-chat-wa:hover{background:#168c49;color:#fff;transform:translateY(-1px)}
+.ti-chat-wa i{font-size:18px}.ti-chat-wa-wrap small{font-size:10px;line-height:1.4;color:#82796e;text-align:center}
+[dir="rtl"] .ti-chat-wa-wrap{margin:2px 32px 16px 0}
+@media(max-width:480px){.ti-chat-wa-wrap{margin-left:28px;max-width:calc(100% - 28px)}[dir="rtl"] .ti-chat-wa-wrap{margin-right:28px;margin-left:0}}
