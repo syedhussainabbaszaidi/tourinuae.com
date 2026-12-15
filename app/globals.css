@@ -102,3 +102,68 @@
   .ti-chat-brand strong{font-size:14px}
   .ti-chat-bubble{font-size:13px;max-width:90%}
 }
+
+
+/* Chatbot welcome and language onboarding screens */
+.ti-chat-onboard{
+  min-height:100%;
+  padding:30px 25px 24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:linear-gradient(160deg,#fff 0%,#faf7f1 100%);
+  color:#30291f;
+  overflow-y:auto;
+}
+.ti-onboard-mark{
+  width:58px;height:58px;border-radius:18px;
+  display:grid;place-items:center;
+  background:#b88b4a;color:#fff;font-size:25px;
+  box-shadow:0 8px 22px rgba(184,139,74,.2);
+  margin-bottom:20px;
+}
+.ti-onboard-kicker{font-size:9px;font-weight:700;letter-spacing:1.7px;color:#a18459}
+.ti-chat-onboard h3{font:600 25px/1.2 'Outfit',sans-serif;margin:9px 0;color:#29241e}
+.ti-chat-onboard p{font:400 13px/1.6 'Outfit',sans-serif;color:#766d61;margin:0 0 20px}
+.ti-chat-onboard form{display:grid;gap:13px}
+.ti-chat-onboard label{display:grid;gap:6px;font:600 11px 'Outfit',sans-serif;color:#554a3c}
+.ti-chat-onboard input{
+  width:100%;height:46px;border:1px solid #e5ded3;border-radius:10px;
+  padding:0 13px;background:#fff;color:#30291f;
+  font:400 14px 'Outfit',sans-serif;outline:none;
+}
+.ti-chat-onboard input:focus{border-color:#b88b4a;box-shadow:0 0 0 3px rgba(184,139,74,.12)}
+.ti-chat-onboard form>button{
+  height:46px;border:0;border-radius:10px;background:#b88b4a;color:#fff;
+  font:600 13px 'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;
+  cursor:pointer;margin-top:4px;
+}
+.ti-chat-onboard form>button:disabled{opacity:.45;cursor:not-allowed}
+.ti-chat-onboard small{font:400 10px/1.5 'Outfit',sans-serif;color:#999083;margin-top:15px}
+.ti-language-choice{
+  width:100%;min-height:52px;padding:0 15px;margin:0 0 10px;
+  border:1px solid #e5ded3;border-radius:11px;background:#fff;color:#3a3024;
+  display:flex;align-items:center;justify-content:space-between;
+  font:600 14px 'Outfit',sans-serif;cursor:pointer;
+}
+.ti-language-choice:hover{border-color:#b88b4a;background:#fbf6ee}
+.ti-onboard-back{align-self:flex-start;border:0;background:transparent;color:#877966;font:500 12px 'Outfit',sans-serif;padding:10px 0;cursor:pointer}
+.ti-chat-root[dir="rtl"] .ti-chat-onboard{text-align:right}
+.ti-chat-root[dir="rtl"] .ti-chat-onboard input{text-align:right}
+.ti-chat-root[dir="rtl"] .ti-chat-onboard form>button{flex-direction:row-reverse}
+.ti-chat-root[dir="rtl"] .ti-chat-head{flex-direction:row}
+.ti-chat-root[dir="rtl"] .ti-chat-brand{text-align:right}
+.ti-chat-root[dir="rtl"] .ti-chat-close{margin-left:0;margin-right:auto}
+.ti-chat-root[dir="rtl"] .ti-chat-row.is-user{justify-content:flex-start}
+.ti-chat-root[dir="rtl"] .ti-chat-row.is-bot{justify-content:flex-start}
+.ti-chat-root[dir="rtl"] .ti-chat-bubble{direction:rtl;text-align:right}
+.ti-chat-root[dir="rtl"] .ti-chat-topics>span{text-align:right}
+.ti-chat-root[dir="rtl"] .ti-chat-topics button i{margin-left:0;margin-right:5px}
+.ti-chat-root[dir="rtl"] .ti-chat-actions{flex-direction:row-reverse}
+.ti-chat-root[dir="rtl"] .ti-chat-step{flex-direction:row-reverse}
+.ti-chat-root[dir="rtl"] .ti-chat-inputbar{direction:rtl}
+.ti-chat-root[dir="rtl"] .ti-chat-powered{direction:rtl}
+@media(max-width:575px){
+  .ti-chat-onboard{padding:25px 20px 20px}
+  .ti-chat-onboard h3{font-size:23px}
+}
