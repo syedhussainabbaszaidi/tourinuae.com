@@ -3,8 +3,6 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 type Message = { role: 'bot' | 'user'; text: string };
-const PHONE = '971556260949';
-
 const faqs = [
   { label: 'Desert Safari options', q: 'What desert safari tours do you offer?' },
   { label: 'Prices & packages', q: 'What are your desert safari prices?' },
@@ -79,12 +77,6 @@ export default function TourChatbot() {
     send(input);
   }
 
-  function openWhatsApp() {
-    const transcript = messages.slice(-8).map((m) => (m.role === 'user' ? 'Customer: ' : 'TourInUAE assistant: ') + m.text).join('\n');
-    const text = 'Hello TourInUAE! I am interested in booking a tour. Here is my chat:\n' + transcript + '\nPlease help me with availability and pricing.';
-    window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
-  }
-
   return (
     <div className="ti-chat-root">
       {open && <section className="ti-chat-panel" aria-label="TourInUAE customer support chat">
@@ -101,7 +93,7 @@ export default function TourChatbot() {
           </div>)}
           {showTopics && <div className="ti-chat-topics"><span>POPULAR QUESTIONS</span><div>{faqs.map((f) => <button key={f.label} onClick={() => send(f.q)}>{f.label}<i className="bi bi-arrow-up-right" /></button>)}</div></div>}
           {showInterest && !interested && <div className="ti-chat-interest"><strong>Would you like to book a tour with us?</strong><p>Our team can confirm the latest availability and price for your date.</p><div><button className="ti-yes" onClick={() => setInterested(true)}><i className="bi bi-check-circle" /> Yes, I’m interested</button><button className="ti-later" onClick={() => { setShowInterest(false); setMessages((old) => [...old, { role: 'bot', text: 'No problem! Feel free to ask me anything else whenever you need.' }]); }}>Not right now</button></div></div>}
-          {interested && <div className="ti-chat-wa-card"><strong>Wonderful! Let’s plan your trip.</strong><p>Tap below to chat with our booking team on WhatsApp. Your conversation will be included so you don’t need to explain everything again.</p><button onClick={openWhatsApp}><i className="bi bi-whatsapp" /> Continue on WhatsApp <i className="bi bi-arrow-up-right" /></button></div>}
+          {interested && <div className="ti-chat-interest"><strong>Wonderful! Let’s plan your trip.</strong><p>Please share your preferred tour, travel date and number of guests here. I’ll guide you with the details.</p></div>}
           {asked && <div className="ti-chat-smallnote">Prices and availability are confirmed by our team before booking.</div>}
           <div ref={endRef} />
         </div>
