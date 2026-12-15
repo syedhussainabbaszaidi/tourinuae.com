@@ -3,128 +3,218 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
 type Message = { role: 'bot' | 'user'; text: string };
+type Lang = 'en' | 'ar';
 type Stage = 'main' | 'tour' | 'date' | 'guests' | 'pickup' | 'buggy' | 'complete';
+type Screen = 'profile' | 'language' | 'chat';
 
 const topics = [
-  { label: 'Desert safari packages', q: 'Show me your desert safari packages' },
-  { label: 'Evening Desert Safari', q: 'Tell me about Evening Desert Safari' },
-  { label: 'Morning Desert Safari', q: 'Tell me about Morning Desert Safari' },
-  { label: 'Private Desert Safari', q: 'Tell me about Private Desert Safari' },
-  { label: 'Prices & what is included', q: 'What are the prices and inclusions?' },
-  { label: 'Dune buggy (2 or 4 people)', q: 'Tell me about dune buggy options' },
-  { label: 'Pickup & timings', q: 'How do pickup and timings work?' },
-  { label: 'Other Dubai & UAE tours', q: 'What other tours do you offer?' },
-  { label: 'Family & children', q: 'Is this suitable for families and children?' },
-  { label: 'Food & dinner', q: 'Tell me about food and dinner' },
+  { label: 'Desert safari packages', ar: 'باقات السفاري الصحراوية', q: 'packages' },
+  { label: 'Evening Desert Safari', ar: 'سفاري الصحراء المسائي', q: 'evening' },
+  { label: 'Morning Desert Safari', ar: 'سفاري الصحراء الصباحي', q: 'morning' },
+  { label: 'Private Desert Safari', ar: 'سفاري صحراوي خاص', q: 'private' },
+  { label: 'Prices & inclusions', ar: 'الأسعار وما يشمله العرض', q: 'prices' },
+  { label: 'Dune buggy (2 or 4 people)', ar: 'باغي لشخصين أو أربعة', q: 'buggy' },
+  { label: 'Pickup & timings', ar: 'مواعيد ومواقع الاستلام', q: 'pickup' },
+  { label: 'Other Dubai & UAE tours', ar: 'جولات دبي والإمارات الأخرى', q: 'other tours' },
+  { label: 'Families & children', ar: 'العائلات والأطفال', q: 'family' },
+  { label: 'Food & dinner', ar: 'الطعام والعشاء', q: 'dinner' },
 ];
 
-const packageAnswer = 'Of course! Here are our main desert safari options:\n\n🌅 Evening Desert Safari — from AED 90 per person. Around 7 hours, with 4x4 dune bashing, sunset photo stop, sandboarding, short camel ride, henna, BBQ buffet dinner and live shows.\n\n☀️ Morning Desert Safari — from AED 500 per vehicle (6–7 guests). Around 4 hours, with 4x4 dune bashing, sandboarding, short camel ride and Arabic coffee.\n\n🚙 Private Desert Safari — from AED 540 per vehicle (6–7 guests). Around 6–7 hours, private 4x4 and driver, flexible afternoon pickup, desert activities and reserved dinner table.\n\nBuggy rides are also available for 2 people and 4 people. These are starting prices; the final quote depends on your date and selected options. Which one sounds closest to what you have in mind?';
+const copy = {
+  en: {
+    greeting: (name: string) => `Welcome to TourInUAE, ${name}! 👋\n\nI can help you choose a tour, understand prices and prepare a booking enquiry.\n\nWhat would you like to know?`,
+    topics: 'Choose a topic',
+    placeholder: 'Type your question...',
+    profileTitle: 'Let’s get started',
+    profileText: 'Please share your name and phone number so we can personalise your enquiry.',
+    name: 'Your name',
+    phone: 'Phone number (include country code)',
+    continue: 'Continue',
+    languageTitle: 'Choose your language',
+    languageText: 'How would you like to chat with us?',
+    english: 'English',
+    arabic: 'العربية',
+    booking: 'Plan a booking',
+    packages: 'Compare safari packages',
+    back: 'Back to topics',
+    askTour: 'Which tour are you interested in: Evening Safari, Morning Safari, Private Safari, or another tour?',
+    askDate: 'What date would you like to visit?',
+    askGuests: 'How many guests will be joining? Please include adults and children.',
+    askPickup: 'Which hotel or area should we use for pickup? You can say “not decided”.',
+    askBuggy: 'Would you like a dune buggy for 2 people, 4 people, or no buggy?',
+    complete: (b: any) => `Thank you! Here is your enquiry:\n\n• Tour: ${b.tour}\n• Date: ${b.date}\n• Guests: ${b.guests}\n• Pickup: ${b.pickup}\n• Buggy: ${b.buggy}\n\nThis is an enquiry only, not a confirmed booking. Our team will need to confirm availability and final pricing.`,
+    reset: 'Start a new enquiry',
+    inputTour: 'Type your answer...',
+    profileRequired: 'Please enter your name and phone number.',
+  },
+  ar: {
+    greeting: (name: string) => `أهلاً بك في TourInUAE، ${name}! 👋\n\nيسعدني مساعدتك في اختيار الجولة ومعرفة الأسعار وتجهيز طلب الحجز.\n\nما الذي ترغب في معرفته؟`,
+    topics: 'اختر موضوعاً',
+    placeholder: 'اكتب سؤالك هنا...',
+    profileTitle: 'لنبدأ رحلتك',
+    profileText: 'يرجى إدخال اسمك ورقم هاتفك لتخصيص طلبك.',
+    name: 'الاسم',
+    phone: 'رقم الهاتف (مع رمز الدولة)',
+    continue: 'متابعة',
+    languageTitle: 'اختر اللغة',
+    languageText: 'بأي لغة تفضل التواصل؟',
+    english: 'English',
+    arabic: 'العربية',
+    booking: 'تجهيز طلب حجز',
+    packages: 'مقارنة باقات السفاري',
+    back: 'العودة إلى المواضيع',
+    askTour: 'أي جولة تفضل: السفاري المسائي، الصباحي، الخاص، أم جولة أخرى؟',
+    askDate: 'ما التاريخ الذي ترغب في الزيارة فيه؟',
+    askGuests: 'كم عدد الأشخاص؟ يرجى ذكر عدد البالغين والأطفال.',
+    askPickup: 'ما اسم الفندق أو المنطقة للاستلام؟ يمكنك كتابة "لم أحدد بعد".',
+    askBuggy: 'هل ترغب في باغي لشخصين أو أربعة أشخاص أم بدون باغي؟',
+    complete: (b: any) => `شكراً لك! تفاصيل طلبك:\n\n• الجولة: ${b.tour}\n• التاريخ: ${b.date}\n• الضيوف: ${b.guests}\n• موقع الاستلام: ${b.pickup}\n• الباغي: ${b.buggy}\n\nهذا طلب استفسار وليس حجزاً مؤكداً. يجب على فريقنا تأكيد التوفر والسعر النهائي.`,
+    reset: 'بدء طلب جديد',
+    inputTour: 'اكتب إجابتك...',
+    profileRequired: 'يرجى إدخال الاسم ورقم الهاتف.',
+  },
+};
 
-function replyFor(input: string) {
-  const q = input.toLowerCase();
-  if (['package', 'packages', 'options', 'desert safari', 'safari'].some(k => q.includes(k))) return packageAnswer;
-  if (['evening', 'sunset'].some(k => q.includes(k))) return 'The Evening Desert Safari is our classic desert experience. It usually takes around 7 hours and includes 4x4 dune bashing, a sunset photo stop, sandboarding, a short camel ride, henna, BBQ buffet dinner and live Tanoura, belly dance and fire shows. Starting from AED 90 per person. Would you like me to help check this for your date?';
-  if (['morning'].some(k => q.includes(k))) return 'The Morning Desert Safari is a lovely option if you prefer cooler hours. It takes around 4 hours, starts with pickup around 7:00–7:30 AM and returns around 11:30 AM. Includes a 4x4 for 6–7 people in one car, dune bashing, sandboarding, a short camel ride and Arabic coffee. Starting from AED 500 per vehicle. Dinner and evening shows are not included. Shall I help you plan it?';
-  if (['private'].some(k => q.includes(k))) return 'The Private Desert Safari gives your group its own 4x4 and driver, with space for 6–7 people in one car. It includes flexible afternoon pickup, desert activities and a reserved dinner table, and takes around 6–7 hours. Starting from AED 540 per vehicle. We also have buggy options for 2 and 4 people. Would you like to check a date?';
-  if (['price', 'cost', 'how much', 'rate', 'charge', 'aed', 'included'].some(k => q.includes(k))) return packageAnswer;
-  if (['buggy', 'buggies', 'dune buggy'].some(k => q.includes(k))) return 'Yes, we can help with dune buggy rides for 2 people and 4 people. Buggy rides are generally an optional add-on, not part of the standard safari price. Tell me which size you prefer and your date, and our team can confirm the current rate and availability.';
-  if (['pickup', 'pick up', 'hotel', 'transport', 'timing', 'time', 'duration'].some(k => q.includes(k))) return 'For our main desert safari packages, Dubai hotel pickup and drop-off are included. Morning pickup is usually around 7:00–7:30 AM. Evening pickup is generally in the afternoon, with the exact time depending on the season and your area. Pickup outside Dubai may cost extra. We confirm the exact time for your date.';
-  if (['food', 'dinner', 'vegetarian', 'vegan', 'jain', 'buffet'].some(k => q.includes(k))) return 'The Evening Desert Safari includes a BBQ buffet dinner, with vegetarian options available on request. Please let us know about any dietary requirements before booking so the team can confirm the arrangements.';
-  if (['child', 'children', 'kid', 'family', 'baby', 'pregnan'].some(k => q.includes(k))) return 'Families are welcome on suitable tours. Dune bashing is not recommended for pregnant guests, children under 3, or guests with back, neck or heart conditions. If you tell me the children’s ages, I can help you choose a suitable option.';
-  if (['abu dhabi', 'ferrari', 'yas water', 'louvre', 'warner'].some(k => q.includes(k))) return 'We can help with Abu Dhabi attractions and tickets, including Ferrari World, Yas Waterworld, Louvre Museum and Warner Bros. World, as well as Abu Dhabi City Tour. Which attraction are you interested in?';
-  if (['dhow', 'cruise', 'boat'].some(k => q.includes(k))) return 'We offer Dhow Cruise experiences, including Dhow Cruise Marina. Share your preferred date and number of guests and we can help check the available options.';
-  if (['city tour', 'fujairah', 'hatta', 'sightseeing', 'other tour'].some(k => q.includes(k))) return 'Other options include Dubai City Tour, Abu Dhabi City Tour, Fujairah City Tour, Hatta Tour, Dhow Cruise, helicopter tours and hot air balloon experiences. Which one would you like to know about?';
-  if (['cancel', 'refund', 'reschedule'].some(k => q.includes(k))) return 'Cancellation terms depend on the selected package. The listed desert safari packages generally offer free cancellation with 24 hours’ notice. Our team will confirm the exact terms before you book.';
-  return 'I can help you compare our safari packages, explain what is included, and collect the details for a booking enquiry. Are you looking for a morning safari, an evening safari, or a private experience?';
+function answer(key: string, lang: Lang): string {
+  if (lang === 'ar') {
+    const ar: Record<string, string> = {
+      packages: 'أهم باقاتنا:\n\n• السفاري المسائي: يبدأ من 90 درهماً للشخص. حوالي 7 ساعات، مع قيادة على الكثبان وعشاء شواء وعروض حية.\n• السفاري الصباحي: يبدأ من 500 درهم للسيارة (6–7 أشخاص). حوالي 4 ساعات.\n• السفاري الخاص: يبدأ من 540 درهماً للسيارة (6–7 أشخاص)، مع سيارة وسائق خاصين.\n\nتتوفر رحلات الباغي لشخصين أو أربعة. الأسعار ابتدائية وتخضع للتأكيد.',
+      evening: 'السفاري المسائي:\n• يبدأ من 90 درهماً للشخص.\n• المدة حوالي 7 ساعات.\n• قيادة 4x4 على الكثبان، التزلج على الرمال وركوب الجمل.\n• عشاء شواء وعروض مسائية.\nهل ترغب في تجهيز طلب بتاريخ محدد؟',
+      morning: 'السفاري الصباحي:\n• يبدأ من 500 درهم للسيارة (6–7 أشخاص).\n• المدة حوالي 4 ساعات.\n• الاستلام عادةً 7:00–7:30 صباحاً.\n• قيادة على الكثبان، التزلج على الرمال وركوب الجمل.\n• لا يشمل عشاء أو عروض المساء.',
+      private: 'السفاري الخاص:\n• يبدأ من 540 درهماً للسيارة (6–7 أشخاص).\n• سيارة 4x4 وسائق خاصان.\n• استلام مرن بعد الظهر وأنشطة صحراوية.\n• المدة حوالي 6–7 ساعات.\nتتوفر إضافة الباغي لشخصين أو أربعة.',
+      prices: 'الأسعار الابتدائية:\n• المسائي: 90 درهماً للشخص.\n• الصباحي: 500 درهم للسيارة.\n• الخاص: 540 درهماً للسيارة.\nالسعر النهائي يعتمد على التاريخ والخيارات المطلوبة.',
+      buggy: 'تتوفر رحلات الباغي لشخصين أو أربعة أشخاص. عادةً تكون إضافة اختيارية وليست ضمن سعر السفاري الأساسي. أرسل التاريخ وعدد الأشخاص لتأكيد السعر والتوفر.',
+      pickup: '• الاستلام والتوصيل متوفران من فنادق ومناطق دبي ضمن الباقات الرئيسية.\n• الصباحي عادةً 7:00–7:30 صباحاً.\n• المسائي يكون بعد الظهر ويختلف حسب الموسم والمنطقة.\nقد تُطبق رسوم إضافية خارج دبي.',
+      family: 'العائلات مرحب بها في الجولات المناسبة. لا يُنصح بقيادة الكثبان للحامل أو الأطفال دون 3 سنوات أو لمن لديهم مشكلات في الظهر أو الرقبة أو القلب. أخبرنا بأعمار الأطفال لنقترح الخيار الأنسب.',
+      dinner: 'السفاري المسائي يشمل عشاء بوفيه شواء، وتتوفر خيارات نباتية عند الطلب. يرجى إبلاغنا بالمتطلبات الغذائية مسبقاً.',
+      'other tours': 'يمكننا مساعدتك في جولات دبي وأبوظبي والفجيرة وحَتّا، ورحلات الداو البحرية وتذاكر بعض المعالم السياحية. ما الجولة التي تهمك؟',
+      default: 'يسعدني مساعدتك في اختيار الجولة ومعرفة التفاصيل. هل تفضل السفاري الصباحي أم المسائي أم الخاص؟',
+    };
+    return ar[key] || ar.default;
+  }
+  const en: Record<string, string> = {
+    packages: 'Our main packages:\n\n• Evening Safari: from AED 90/person. About 7 hours, dune drive, BBQ dinner and live shows.\n• Morning Safari: from AED 500/vehicle (6–7 guests). About 4 hours.\n• Private Safari: from AED 540/vehicle (6–7 guests), with a private 4x4 and driver.\n\nBuggy rides for 2 or 4 people are available. Prices are starting rates and need confirmation.',
+    evening: 'Evening Desert Safari:\n• From AED 90 per person.\n• Around 7 hours.\n• 4x4 dune drive, sandboarding and camel ride.\n• BBQ dinner and live shows.\nWould you like to enquire for a date?',
+    morning: 'Morning Desert Safari:\n• From AED 500 per vehicle (6–7 guests).\n• Around 4 hours.\n• Pickup usually 7:00–7:30 AM.\n• Dune drive, sandboarding and camel ride.\n• Dinner and evening shows are not included.',
+    private: 'Private Desert Safari:\n• From AED 540 per vehicle (6–7 guests).\n• Private 4x4 and driver.\n• Flexible afternoon pickup and desert activities.\n• Around 6–7 hours.\nBuggy rides for 2 or 4 people are available as an add-on.',
+    prices: 'Starting prices:\n• Evening: AED 90/person.\n• Morning: AED 500/vehicle.\n• Private: AED 540/vehicle.\nFinal pricing depends on your date and selected options.',
+    buggy: 'Dune buggy rides are available for 2 or 4 people. They are usually an optional add-on, not part of the standard safari price. Share your date and group size so the team can confirm price and availability.',
+    pickup: '• Pickup and drop-off are included from Dubai hotels/areas on the main packages.\n• Morning pickup is usually 7:00–7:30 AM.\n• Evening pickup is in the afternoon and varies by season and area.\nExtra charges may apply outside Dubai.',
+    family: 'Families are welcome on suitable tours. Dune bashing is not recommended for pregnant guests, children under 3, or guests with back, neck or heart conditions. Share the children’s ages and we can suggest a suitable option.',
+    dinner: 'Evening Safari includes a BBQ buffet dinner. Vegetarian options can be requested. Please share dietary requirements in advance.',
+    'other tours': 'We can help with Dubai, Abu Dhabi, Fujairah and Hatta tours, Dhow Cruises and selected attraction tickets. Which tour interests you?',
+    default: 'I can help you choose a tour and explain the details. Are you interested in a morning, evening or private safari?',
+  };
+  return en[key] || en.default;
 }
 
 export default function TourChatbot() {
   const [open, setOpen] = useState(false);
+  const [screen, setScreen] = useState<Screen>('profile');
+  const [lang, setLang] = useState<Lang>('en');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<Message[]>([
-    { role: 'bot', text: 'Hi there! Welcome to TourInUAE 😊\n\nPlanning a day out in Dubai? I can walk you through the tours, explain the packages and help put together your enquiry.\n\nWhat would you like to explore today?' },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [stage, setStage] = useState<Stage>('main');
   const [booking, setBooking] = useState({ tour: '', date: '', guests: '', pickup: '', buggy: '' });
   const endRef = useRef<HTMLDivElement>(null);
+  const t = copy[lang];
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, open, stage]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, open, stage, screen]);
 
   function addBot(text: string) { setMessages(old => [...old, { role: 'bot', text }]); }
+  function finishProfile(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!name.trim() || phone.trim().length < 6) return;
+    setScreen('language');
+  }
+  function chooseLanguage(value: Lang) {
+    setLang(value);
+    setScreen('chat');
+    setMessages([{ role: 'bot', text: copy[value].greeting(name.trim()) }]);
+  }
   function send(raw: string) {
     const value = raw.trim();
     if (!value) return;
     setMessages(old => [...old, { role: 'user', text: value }]);
     setInput('');
-    if (stage === 'tour') {
-      setBooking(b => ({ ...b, tour: value }));
-      setStage('date');
-      addBot('Lovely choice! 😊 What date are you planning to visit?');
-      return;
-    }
-    if (stage === 'date') {
-      setBooking(b => ({ ...b, date: value }));
-      setStage('guests');
-      addBot('Thanks! And how many people will be joining? Please include adults and children if any.');
-      return;
-    }
-    if (stage === 'guests') {
-      setBooking(b => ({ ...b, guests: value }));
-      setStage('pickup');
-      addBot('Got it. Which hotel or area in Dubai should we use for pickup? If you are not sure yet, just say “not decided”.');
-      return;
-    }
-    if (stage === 'pickup') {
-      setBooking(b => ({ ...b, pickup: value }));
-      setStage('buggy');
-      addBot('One last thing: would you like to add a dune buggy ride for 2 or 4 people, or no buggy?');
-      return;
-    }
+    if (stage === 'tour') { setBooking(b => ({ ...b, tour: value })); setStage('date'); addBot(t.askDate); return; }
+    if (stage === 'date') { setBooking(b => ({ ...b, date: value })); setStage('guests'); addBot(t.askGuests); return; }
+    if (stage === 'guests') { setBooking(b => ({ ...b, guests: value })); setStage('pickup'); addBot(t.askPickup); return; }
+    if (stage === 'pickup') { setBooking(b => ({ ...b, pickup: value })); setStage('buggy'); addBot(t.askBuggy); return; }
     if (stage === 'buggy') {
       const details = { ...booking, buggy: value };
-      setBooking(details);
-      setStage('complete');
-      addBot('Perfect, thank you! Here is the enquiry I have prepared:\n\nTour: ' + details.tour + '\nDate: ' + details.date + '\nGuests: ' + details.guests + '\nPickup: ' + details.pickup + '\nDune buggy: ' + details.buggy + '\n\nYour details are ready for our booking team to review. This chat does not confirm a reservation or live availability. Would you like to add anything else?');
-      return;
+      setBooking(details); setStage('complete'); addBot(t.complete(details)); return;
     }
-    addBot(replyFor(value));
+    const q = value.toLowerCase();
+    let key = 'default';
+    if (/package|packages|safari|باقات|سفاري/.test(q)) key = 'packages';
+    else if (/evening|sunset|مسائي|المساء/.test(q)) key = 'evening';
+    else if (/morning|صباحي|الصباح/.test(q)) key = 'morning';
+    else if (/private|خاص/.test(q)) key = 'private';
+    else if (/price|cost|rate|aed|سعر|الأسعار/.test(q)) key = 'prices';
+    else if (/buggy|buggies|باغي/.test(q)) key = 'buggy';
+    else if (/pickup|pick up|hotel|timing|استلام|فندق|موعد/.test(q)) key = 'pickup';
+    else if (/food|dinner|vegetarian|عشاء|طعام/.test(q)) key = 'dinner';
+    else if (/child|children|family|kid|طفل|أطفال|عائلة/.test(q)) key = 'family';
+    else if (/abu dhabi|fujairah|hatta|cruise|city tour|أبوظبي|الفجيرة|حتا/.test(q)) key = 'other tours';
+    addBot(answer(key, lang));
   }
-  function handleSubmit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); send(input); }
-  function startEnquiry() {
-    setStage('tour');
-    addBot('Absolutely, I’d be happy to help you plan it. Which experience are you interested in: Evening Desert Safari, Morning Desert Safari, Private Desert Safari, or another tour?');
-  }
-  function backToMain() {
-    setStage('main');
-    addBot('Of course — let’s go back to the main topics. What can I help you with now?');
-  }
-  function showPackages() { send('Show me your desert safari packages'); }
+  function startEnquiry() { setStage('tour'); addBot(t.askTour); }
+  function backToMain() { setStage('main'); addBot(lang === 'ar' ? 'بالطبع. اختر موضوعاً آخر أو اكتب سؤالك.' : 'Of course. Choose another topic or type your question.'); }
+  function newEnquiry() { setBooking({ tour: '', date: '', guests: '', pickup: '', buggy: '' }); startEnquiry(); }
+  function submitMessage(e: FormEvent<HTMLFormElement>) { e.preventDefault(); send(input); }
+  const rtl = lang === 'ar';
 
   return (
-    <div className="ti-chat-root">
+    <div className="ti-chat-root" dir={rtl ? 'rtl' : 'ltr'}>
       {open && <section className="ti-chat-panel" aria-label="TourInUAE customer support chat">
-        <header className="ti-chat-head">
-          <div className="ti-chat-avatar"><i className="bi bi-compass-fill" /></div>
-          <div className="ti-chat-brand"><strong>TourInUAE Guest Support</strong><span><i /> Here to help with your trip</span></div>
-          <button className="ti-chat-close" onClick={() => setOpen(false)} aria-label="Close chat"><i className="bi bi-x-lg" /></button>
-        </header>
-        <div className="ti-chat-body">
-          <div className="ti-chat-date">TOURINUAE · DUBAI</div>
-          {messages.map((m, i) => <div className={'ti-chat-row ' + (m.role === 'user' ? 'is-user' : 'is-bot')} key={i}>
-            {m.role === 'bot' && <span className="ti-mini-avatar"><i className="bi bi-compass-fill" /></span>}
-            <div className="ti-chat-bubble">{m.text}</div>
-          </div>)}
-          {stage === 'main' && <div className="ti-chat-topics"><span>WHAT CAN I HELP YOU WITH?</span><div>{topics.map(t => <button key={t.label} onClick={() => send(t.q)}>{t.label}<i className="bi bi-arrow-up-right" /></button>)}</div></div>}
-          {stage === 'main' && <div className="ti-chat-actions"><button onClick={showPackages}>Compare safari packages</button><button onClick={startEnquiry}>I’d like to plan a booking</button></div>}
-          {stage !== 'main' && stage !== 'complete' && <div className="ti-chat-step"><span>PLANNING YOUR ENQUIRY</span><button onClick={backToMain}><i className="bi bi-arrow-left" /> Back to main topics</button></div>}
-          {stage === 'complete' && <div className="ti-chat-step"><button onClick={backToMain}><i className="bi bi-arrow-left" /> Back to main topics</button><button onClick={startEnquiry}>Start a new enquiry</button></div>}
-          <div ref={endRef} />
-        </div>
-        <form className="ti-chat-inputbar" onSubmit={handleSubmit}>
-          <input value={input} onChange={e => setInput(e.target.value)} placeholder={stage === 'main' ? 'Type your question here...' : 'Type your answer here...'} aria-label="Type your message" />
-          <button type="submit" disabled={!input.trim()} aria-label="Send message"><i className="bi bi-send-fill" /></button>
-        </form>
-        <div className="ti-chat-powered">TOURINUAE · YOUR DUBAI TOUR COMPANION</div>
+        {screen === 'profile' && <div className="ti-chat-onboard">
+          <div className="ti-onboard-mark"><i className="bi bi-compass-fill" /></div>
+          <span className="ti-onboard-kicker">TOURINUAE · DUBAI</span>
+          <h3>Let’s get started</h3>
+          <p>Please share your name and phone number so we can personalise your enquiry.</p>
+          <form onSubmit={finishProfile}>
+            <label>Your name<input value={name} onChange={e => setName(e.target.value)} placeholder="Enter your name" autoComplete="name" required /></label>
+            <label>Phone number<input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+971 5X XXX XXXX" type="tel" autoComplete="tel" minLength={6} required /></label>
+            <button type="submit" disabled={!name.trim() || phone.trim().length < 6}>Continue <i className="bi bi-arrow-right" /></button>
+          </form>
+          <small>Your details stay in this chat session and are not sent until a booking contact method is connected.</small>
+        </div>}
+        {screen === 'language' && <div className="ti-chat-onboard">
+          <div className="ti-onboard-mark"><i className="bi bi-translate" /></div>
+          <span className="ti-onboard-kicker">TOURINUAE · DUBAI</span>
+          <h3>Choose your language</h3>
+          <p>How would you like to chat with us?</p>
+          <button className="ti-language-choice" onClick={() => chooseLanguage('en')}><span>English</span><i className="bi bi-arrow-right" /></button>
+          <button className="ti-language-choice" onClick={() => chooseLanguage('ar')} dir="rtl"><span>العربية</span><i className="bi bi-arrow-left" /></button>
+          <button className="ti-onboard-back" onClick={() => setScreen('profile')}><i className="bi bi-arrow-left" /> Back</button>
+        </div>}
+        {screen === 'chat' && <>
+          <header className="ti-chat-head">
+            <div className="ti-chat-avatar"><i className="bi bi-compass-fill" /></div>
+            <div className="ti-chat-brand"><strong>TourInUAE Guest Support</strong><span><i /> {rtl ? 'نسعد بمساعدتك في رحلتك' : 'Here to help with your trip'}</span></div>
+            <button className="ti-chat-close" onClick={() => setOpen(false)} aria-label="Close chat"><i className="bi bi-x-lg" /></button>
+          </header>
+          <div className="ti-chat-body">
+            <div className="ti-chat-date">TOURINUAE · DUBAI</div>
+            {messages.map((m, i) => <div className={'ti-chat-row ' + (m.role === 'user' ? 'is-user' : 'is-bot')} key={i}>
+              {m.role === 'bot' && <span className="ti-mini-avatar"><i className="bi bi-compass-fill" /></span>}
+              <div className="ti-chat-bubble">{m.text}</div>
+            </div>)}
+            {stage === 'main' && <div className="ti-chat-topics"><span>{t.topics}</span><div>{topics.map(topic => <button key={topic.q} onClick={() => send(topic.q)}>{rtl ? topic.ar : topic.label}<i className="bi bi-arrow-up-right" /></button>)}</div></div>}
+            {stage === 'main' && <div className="ti-chat-actions"><button onClick={() => send('packages')}>{t.packages}</button><button onClick={startEnquiry}>{t.booking}</button></div>}
+            {stage !== 'main' && stage !== 'complete' && <div className="ti-chat-step"><span>{rtl ? 'طلب الحجز' : 'BOOKING ENQUIRY'}</span><button onClick={backToMain}><i className="bi bi-arrow-left" /> {t.back}</button></div>}
+            {stage === 'complete' && <div className="ti-chat-step"><button onClick={backToMain}>{t.back}</button><button onClick={newEnquiry}>{t.reset}</button></div>}
+            <div ref={endRef} />
+          </div>
+          <form className="ti-chat-inputbar" onSubmit={submitMessage}>
+            <input value={input} onChange={e => setInput(e.target.value)} placeholder={stage === 'main' ? t.placeholder : t.inputTour} aria-label={t.placeholder} />
+            <button type="submit" disabled={!input.trim()} aria-label="Send message"><i className="bi bi-send-fill" /></button>
+          </form>
+          <div className="ti-chat-powered">TOURINUAE · YOUR DUBAI TOUR COMPANION</div>
+        </>}
       </section>}
       <button className={'ti-chat-launcher ' + (open ? 'is-open' : '')} onClick={() => setOpen(v => !v)} aria-label={open ? 'Close customer support chat' : 'Chat with TourInUAE'}>
         {open ? <i className="bi bi-x-lg" /> : <><i className="bi bi-chat-dots-fill" /><span>Chat with us</span><b /></>}
