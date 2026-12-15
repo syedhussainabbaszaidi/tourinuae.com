@@ -24,6 +24,8 @@ const copy = {
   en: {
     greeting: (name: string) => `Welcome to TourInUAE, ${name}! 👋\n\nI can help you choose a tour, understand prices and prepare a booking enquiry.\n\nWhat would you like to know?`,
     topics: 'Choose a topic',
+    more: 'Would you like to ask anything else?',
+    showTopics: 'Yes, show me topics',
     placeholder: 'Type your question...',
     profileTitle: 'Let’s get started',
     profileText: 'Please share your name and phone number so we can personalise your enquiry.',
@@ -50,6 +52,8 @@ const copy = {
   ar: {
     greeting: (name: string) => `أهلاً بك في TourInUAE، ${name}! 👋\n\nيسعدني مساعدتك في اختيار الجولة ومعرفة الأسعار وتجهيز طلب الحجز.\n\nما الذي ترغب في معرفته؟`,
     topics: 'اختر موضوعاً',
+    more: 'هل ترغب في الاستفسار عن شيء آخر؟',
+    showTopics: 'نعم، اعرض المواضيع',
     placeholder: 'اكتب سؤالك هنا...',
     profileTitle: 'لنبدأ رحلتك',
     profileText: 'يرجى إدخال اسمك ورقم هاتفك لتخصيص طلبك.',
@@ -117,6 +121,8 @@ export default function TourChatbot() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [stage, setStage] = useState<Stage>('main');
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [hasAsked, setHasAsked] = useState(false);
   const [booking, setBooking] = useState({ tour: '', date: '', guests: '', pickup: '', buggy: '' });
   const endRef = useRef<HTMLDivElement>(null);
   const t = copy[lang];
@@ -139,6 +145,8 @@ export default function TourChatbot() {
     if (!value) return;
     setMessages(old => [...old, { role: 'user', text: value }]);
     setInput('');
+    setTopicsOpen(false);
+    setHasAsked(true);
     if (stage === 'tour') { setBooking(b => ({ ...b, tour: value })); setStage('date'); addBot(t.askDate); return; }
     if (stage === 'date') { setBooking(b => ({ ...b, date: value })); setStage('guests'); addBot(t.askGuests); return; }
     if (stage === 'guests') { setBooking(b => ({ ...b, guests: value })); setStage('pickup'); addBot(t.askPickup); return; }
@@ -162,7 +170,8 @@ export default function TourChatbot() {
     addBot(answer(key, lang));
   }
   function startEnquiry() { setStage('tour'); addBot(t.askTour); }
-  function backToMain() { setStage('main'); addBot(lang === 'ar' ? 'بالطبع. اختر موضوعاً آخر أو اكتب سؤالك.' : 'Of course. Choose another topic or type your question.'); }
+  function backToMain() { setStage('main'); setTopicsOpen(true); addBot(lang === 'ar' ? 'بالطبع. اختر موضوعاً آخر.' : 'Of course. Choose another topic.'); }
+  function openTopics() { setTopicsOpen(true); }
   function newEnquiry() { setBooking({ tour: '', date: '', guests: '', pickup: '', buggy: '' }); startEnquiry(); }
   function submitMessage(e: FormEvent<HTMLFormElement>) { e.preventDefault(); send(input); }
   const rtl = lang === 'ar';
@@ -203,8 +212,9 @@ export default function TourChatbot() {
               {m.role === 'bot' && <span className="ti-mini-avatar"><i className="bi bi-compass-fill" /></span>}
               <div className="ti-chat-bubble">{m.text}</div>
             </div>)}
-            {stage === 'main' && <div className="ti-chat-topics"><span>{t.topics}</span><div>{topics.map(topic => <button key={topic.q} onClick={() => send(topic.q)}>{rtl ? topic.ar : topic.label}<i className="bi bi-arrow-up-right" /></button>)}</div></div>}
-            {stage === 'main' && <div className="ti-chat-actions"><button onClick={() => send('packages')}>{t.packages}</button><button onClick={startEnquiry}>{t.booking}</button></div>}
+            {stage === 'main' && hasAsked && !topicsOpen && <div className="ti-chat-actions ti-chat-more"><span>{t.more}</span><button onClick={openTopics}>{t.showTopics}</button><button onClick={startEnquiry}>{t.booking}</button></div>}
+            {stage === 'main' && topicsOpen && <div className="ti-chat-topics"><span>{t.topics}</span><div>{topics.map(topic => <button key={topic.q} onClick={() => send(topic.q)}>{rtl ? topic.ar : topic.label}<i className="bi bi-arrow-up-right" /></button>)}</div></div>}
+            {stage === 'main' && !hasAsked && <div className="ti-chat-actions"><button onClick={() => send('packages')}>{t.packages}</button><button onClick={startEnquiry}>{t.booking}</button></div>}
             {stage !== 'main' && stage !== 'complete' && <div className="ti-chat-step"><span>{rtl ? 'طلب الحجز' : 'BOOKING ENQUIRY'}</span><button onClick={backToMain}><i className="bi bi-arrow-left" /> {t.back}</button></div>}
             {stage === 'complete' && <div className="ti-chat-step"><button onClick={backToMain}>{t.back}</button><button onClick={newEnquiry}>{t.reset}</button></div>}
             <div ref={endRef} />
