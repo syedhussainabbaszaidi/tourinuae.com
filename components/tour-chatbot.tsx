@@ -6,6 +6,7 @@ type Message = { role: 'bot' | 'user'; text: string };
 type Lang = 'en' | 'ar';
 type Stage = 'main' | 'tour' | 'date' | 'guests' | 'pickup' | 'buggy' | 'complete';
 type Screen = 'profile' | 'language' | 'chat';
+type SelectedTour = { key: 'evening' | 'morning' | 'private'; en: string; ar: string; price: string; };
 
 const topics = [
   { label: 'Desert safari packages', ar: 'باقات السفاري الصحراوية', q: 'packages' },
@@ -123,6 +124,7 @@ export default function TourChatbot() {
   const [stage, setStage] = useState<Stage>('main');
   const [topicsOpen, setTopicsOpen] = useState(false);
   const [hasAsked, setHasAsked] = useState(false);
+  const [selectedTour, setSelectedTour] = useState<SelectedTour | null>(null);
   const [booking, setBooking] = useState({ tour: '', date: '', guests: '', pickup: '', buggy: '' });
   const endRef = useRef<HTMLDivElement>(null);
   const t = copy[lang];
@@ -155,6 +157,7 @@ export default function TourChatbot() {
       const details = { ...booking, buggy: value };
       setBooking(details); setStage('complete'); addBot(t.complete(details)); return;
     }
+    setSelectedTour(null);
     const q = value.toLowerCase();
     let key = 'default';
     if (/package|packages|safari|باقات|سفاري/.test(q)) key = 'packages';
@@ -167,6 +170,9 @@ export default function TourChatbot() {
     else if (/food|dinner|vegetarian|عشاء|طعام/.test(q)) key = 'dinner';
     else if (/child|children|family|kid|طفل|أطفال|عائلة/.test(q)) key = 'family';
     else if (/abu dhabi|fujairah|hatta|cruise|city tour|أبوظبي|الفجيرة|حتا/.test(q)) key = 'other tours';
+    if (key === 'evening') setSelectedTour({ key, en: 'Evening Desert Safari', ar: 'سفاري الصحراء المسائي', price: 'From AED 90 per person' });
+    if (key === 'morning') setSelectedTour({ key, en: 'Morning Desert Safari', ar: 'سفاري الصحراء الصباحي', price: 'From AED 500 per vehicle (6–7 guests)' });
+    if (key === 'private') setSelectedTour({ key, en: 'Private Desert Safari', ar: 'سفاري صحراوي خاص', price: 'From AED 540 per vehicle (6–7 guests)' });
     addBot(answer(key, lang));
   }
   function startEnquiry() { setStage('tour'); addBot(t.askTour); }
@@ -212,6 +218,13 @@ export default function TourChatbot() {
               {m.role === 'bot' && <span className="ti-mini-avatar"><i className="bi bi-compass-fill" /></span>}
               <div className="ti-chat-bubble">{m.text}</div>
             </div>)}
+            {selectedTour && (() => {
+              const tourName = rtl ? selectedTour.ar : selectedTour.en;
+              const message = rtl
+                ? `مرحباً، أرغب في الاستفسار عن الحجز في TourInUAE.\n\nالاسم: ${name}\nرقم الهاتف: ${phone}\nالجولة: ${tourName}\nالسعر المبدئي: ${selectedTour.price.replace('From ', 'ابتداءً من ').replace(' per person', ' للشخص').replace(' per vehicle (6–7 guests)', ' للسيارة (6–7 أشخاص)')}\n\nيرجى تأكيد التوفر والسعر النهائي. هذا طلب استفسار وليس حجزاً مؤكداً.`
+                : `Hello TourInUAE, I would like to enquire about booking a tour.\n\nName: ${name}\nPhone: ${phone}\nTour: ${tourName}\nStarting price: ${selectedTour.price}\n\nPlease confirm availability and the final price. This is a booking enquiry, not a confirmed booking.`;
+              return <div className="ti-chat-wa-wrap"><a className="ti-chat-wa" href={`https://wa.me/971556260949?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"><i className="bi bi-whatsapp" /> {rtl ? 'احجز هذه الجولة عبر واتساب' : 'Book this tour on WhatsApp'}</a><small>{rtl ? 'سيتم فتح واتساب مع رسالة جاهزة للإرسال.' : 'WhatsApp will open with your enquiry ready to send.'}</small></div>;
+            })()}
             {stage === 'main' && hasAsked && !topicsOpen && <div className="ti-chat-actions ti-chat-more"><span>{t.more}</span><button onClick={openTopics}>{t.showTopics}</button><button onClick={startEnquiry}>{t.booking}</button></div>}
             {stage === 'main' && topicsOpen && <div className="ti-chat-topics"><span>{t.topics}</span><div>{topics.map(topic => <button key={topic.q} onClick={() => send(topic.q)}>{rtl ? topic.ar : topic.label}<i className="bi bi-arrow-up-right" /></button>)}</div></div>}
             {stage === 'main' && !hasAsked && <div className="ti-chat-actions"><button onClick={() => send('packages')}>{t.packages}</button><button onClick={startEnquiry}>{t.booking}</button></div>}
