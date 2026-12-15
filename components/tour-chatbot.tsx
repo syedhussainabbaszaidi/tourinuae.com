@@ -149,6 +149,30 @@ export default function TourChatbot() {
     setInput('');
     setTopicsOpen(false);
     setHasAsked(true);
+
+    // Always recognize a named safari before the multi-step enquiry stages.
+    // This ensures Evening, Morning and Private Safari all show their own
+    // details and WhatsApp button, even if the visitor previously tapped
+    // "Plan a booking".
+    const q = value.toLowerCase();
+    let tourKey: SelectedTour['key'] | null = null;
+    if (/evening|sunset|مسائي|المساء/.test(q)) tourKey = 'evening';
+    else if (/morning|صباحي|الصباح/.test(q)) tourKey = 'morning';
+    else if (/private|خاص/.test(q)) tourKey = 'private';
+
+    if (tourKey) {
+      const tourDetails: Record<SelectedTour['key'], SelectedTour> = {
+        evening: { key: 'evening', en: 'Evening Desert Safari', ar: 'سفاري الصحراء المسائي', price: 'From AED 90 per person', arPrice: 'ابتداءً من 90 درهماً للشخص' },
+        morning: { key: 'morning', en: 'Morning Desert Safari', ar: 'سفاري الصحراء الصباحي', price: 'From AED 500 per vehicle (6–7 guests)', arPrice: 'ابتداءً من 500 درهم للسيارة (6–7 أشخاص)' },
+        private: { key: 'private', en: 'Private Desert Safari', ar: 'سفاري صحراوي خاص', price: 'From AED 540 per vehicle (6–7 guests)', arPrice: 'ابتداءً من 540 درهماً للسيارة (6–7 أشخاص)' },
+      };
+      setSelectedTour(tourDetails[tourKey]);
+      setBooking(b => ({ ...b, tour: lang === 'ar' ? tourDetails[tourKey].ar : tourDetails[tourKey].en }));
+      setStage('main');
+      addBot(answer(tourKey, lang));
+      return;
+    }
+
     if (stage === 'tour') { setBooking(b => ({ ...b, tour: value })); setStage('date'); addBot(t.askDate); return; }
     if (stage === 'date') { setBooking(b => ({ ...b, date: value })); setStage('guests'); addBot(t.askGuests); return; }
     if (stage === 'guests') { setBooking(b => ({ ...b, guests: value })); setStage('pickup'); addBot(t.askPickup); return; }
@@ -157,22 +181,16 @@ export default function TourChatbot() {
       const details = { ...booking, buggy: value };
       setBooking(details); setStage('complete'); addBot(t.complete(details)); return;
     }
+
     setSelectedTour(null);
-    const q = value.toLowerCase();
     let key = 'default';
-    if (/evening|sunset|مسائي|المساء/.test(q)) key = 'evening';
-    else if (/morning|صباحي|الصباح/.test(q)) key = 'morning';
-    else if (/private|خاص/.test(q)) key = 'private';
-    else if (/package|packages|باقات|سفاري/.test(q)) key = 'packages';
+    if (/package|packages|باقات|سفاري/.test(q)) key = 'packages';
     else if (/price|cost|rate|aed|سعر|الأسعار/.test(q)) key = 'prices';
     else if (/buggy|buggies|باغي/.test(q)) key = 'buggy';
     else if (/pickup|pick up|hotel|timing|استلام|فندق|موعد/.test(q)) key = 'pickup';
     else if (/food|dinner|vegetarian|عشاء|طعام/.test(q)) key = 'dinner';
     else if (/child|children|family|kid|طفل|أطفال|عائلة/.test(q)) key = 'family';
     else if (/abu dhabi|fujairah|hatta|cruise|city tour|أبوظبي|الفجيرة|حتا/.test(q)) key = 'other tours';
-    if (key === 'evening') setSelectedTour({ key, en: 'Evening Desert Safari', ar: 'سفاري الصحراء المسائي', price: 'From AED 90 per person', arPrice: 'ابتداءً من 90 درهماً للشخص' });
-    if (key === 'morning') setSelectedTour({ key, en: 'Morning Desert Safari', ar: 'سفاري الصحراء الصباحي', price: 'From AED 500 per vehicle (6–7 guests)', arPrice: 'ابتداءً من 500 درهم للسيارة (6–7 أشخاص)' });
-    if (key === 'private') setSelectedTour({ key, en: 'Private Desert Safari', ar: 'سفاري صحراوي خاص', price: 'From AED 540 per vehicle (6–7 guests)', arPrice: 'ابتداءً من 540 درهماً للسيارة (6–7 أشخاص)' });
     addBot(answer(key, lang));
   }
   function startEnquiry() { setStage('tour'); addBot(t.askTour); }
