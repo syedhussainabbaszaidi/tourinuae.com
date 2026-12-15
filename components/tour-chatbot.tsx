@@ -6,7 +6,7 @@ type Message = { role: 'bot' | 'user'; text: string };
 type Lang = 'en' | 'ar';
 type Stage = 'main' | 'tour' | 'date' | 'guests' | 'pickup' | 'buggy' | 'complete';
 type Screen = 'profile' | 'language' | 'chat';
-type SelectedTour = { key: 'evening' | 'morning' | 'private'; en: string; ar: string; price: string; };
+type SelectedTour = { key: 'evening' | 'morning' | 'private'; en: string; ar: string; price: string; arPrice: string; };
 
 const topics = [
   { label: 'Desert safari packages', ar: 'باقات السفاري الصحراوية', q: 'packages' },
@@ -160,19 +160,19 @@ export default function TourChatbot() {
     setSelectedTour(null);
     const q = value.toLowerCase();
     let key = 'default';
-    if (/package|packages|safari|باقات|سفاري/.test(q)) key = 'packages';
-    else if (/evening|sunset|مسائي|المساء/.test(q)) key = 'evening';
+    if (/evening|sunset|مسائي|المساء/.test(q)) key = 'evening';
     else if (/morning|صباحي|الصباح/.test(q)) key = 'morning';
     else if (/private|خاص/.test(q)) key = 'private';
+    else if (/package|packages|باقات|سفاري/.test(q)) key = 'packages';
     else if (/price|cost|rate|aed|سعر|الأسعار/.test(q)) key = 'prices';
     else if (/buggy|buggies|باغي/.test(q)) key = 'buggy';
     else if (/pickup|pick up|hotel|timing|استلام|فندق|موعد/.test(q)) key = 'pickup';
     else if (/food|dinner|vegetarian|عشاء|طعام/.test(q)) key = 'dinner';
     else if (/child|children|family|kid|طفل|أطفال|عائلة/.test(q)) key = 'family';
     else if (/abu dhabi|fujairah|hatta|cruise|city tour|أبوظبي|الفجيرة|حتا/.test(q)) key = 'other tours';
-    if (key === 'evening') setSelectedTour({ key, en: 'Evening Desert Safari', ar: 'سفاري الصحراء المسائي', price: 'From AED 90 per person' });
-    if (key === 'morning') setSelectedTour({ key, en: 'Morning Desert Safari', ar: 'سفاري الصحراء الصباحي', price: 'From AED 500 per vehicle (6–7 guests)' });
-    if (key === 'private') setSelectedTour({ key, en: 'Private Desert Safari', ar: 'سفاري صحراوي خاص', price: 'From AED 540 per vehicle (6–7 guests)' });
+    if (key === 'evening') setSelectedTour({ key, en: 'Evening Desert Safari', ar: 'سفاري الصحراء المسائي', price: 'From AED 90 per person', arPrice: 'ابتداءً من 90 درهماً للشخص' });
+    if (key === 'morning') setSelectedTour({ key, en: 'Morning Desert Safari', ar: 'سفاري الصحراء الصباحي', price: 'From AED 500 per vehicle (6–7 guests)', arPrice: 'ابتداءً من 500 درهم للسيارة (6–7 أشخاص)' });
+    if (key === 'private') setSelectedTour({ key, en: 'Private Desert Safari', ar: 'سفاري صحراوي خاص', price: 'From AED 540 per vehicle (6–7 guests)', arPrice: 'ابتداءً من 540 درهماً للسيارة (6–7 أشخاص)' });
     addBot(answer(key, lang));
   }
   function startEnquiry() { setStage('tour'); addBot(t.askTour); }
@@ -221,7 +221,7 @@ export default function TourChatbot() {
             {selectedTour && (() => {
               const tourName = rtl ? selectedTour.ar : selectedTour.en;
               const message = rtl
-                ? `مرحباً، أرغب في الاستفسار عن الحجز في TourInUAE.\n\nالاسم: ${name}\nرقم الهاتف: ${phone}\nالجولة: ${tourName}\nالسعر المبدئي: ${selectedTour.price.replace('From ', 'ابتداءً من ').replace(' per person', ' للشخص').replace(' per vehicle (6–7 guests)', ' للسيارة (6–7 أشخاص)')}\n\nيرجى تأكيد التوفر والسعر النهائي. هذا طلب استفسار وليس حجزاً مؤكداً.`
+                ? `مرحباً، أرغب في الاستفسار عن الحجز في TourInUAE.\n\nالاسم: ${name}\nرقم الهاتف: ${phone}\nالجولة: ${tourName}\nالسعر المبدئي: ${selectedTour.arPrice}\n\nيرجى تأكيد التوفر والسعر النهائي. هذا طلب استفسار وليس حجزاً مؤكداً.`
                 : `Hello TourInUAE, I would like to enquire about booking a tour.\n\nName: ${name}\nPhone: ${phone}\nTour: ${tourName}\nStarting price: ${selectedTour.price}\n\nPlease confirm availability and the final price. This is a booking enquiry, not a confirmed booking.`;
               return <div className="ti-chat-wa-wrap"><a className="ti-chat-wa" href={`https://wa.me/971556260949?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"><i className="bi bi-whatsapp" /> {rtl ? 'احجز هذه الجولة عبر واتساب' : 'Book this tour on WhatsApp'}</a><small>{rtl ? 'سيتم فتح واتساب مع رسالة جاهزة للإرسال.' : 'WhatsApp will open with your enquiry ready to send.'}</small></div>;
             })()}
