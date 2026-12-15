@@ -33,3 +33,13 @@
 .ti-chat-powered{text-align:center;background:#fff;color:#aaa093;font-size:8px;letter-spacing:1.2px;padding:0 0 8px}
 @media(max-width:575px){.ti-chat-launcher{right:15px;bottom:16px;padding:13px 16px}.ti-chat-panel{right:10px;bottom:76px;width:calc(100vw - 20px);height:min(630px,calc(100dvh - 94px));border-radius:16px}.ti-chat-interest,.ti-chat-wa-card{margin-left:0}.ti-chat-bubble{max-width:88%}}
 @media(prefers-reduced-motion:reduce){.ti-chat-panel{animation:none}.ti-chat-launcher{transition:none}}
+
+/* Conversational tour enquiry flow */
+.ti-chat-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 12px 32px}
+.ti-chat-actions button,.ti-chat-step button{border:1px solid #dfcfb6;background:#fff;border-radius:9px;padding:9px 11px;color:#604b30;font:600 11px 'Outfit',sans-serif;cursor:pointer}
+.ti-chat-actions button:last-child{background:#b88b4a;border-color:#b88b4a;color:#fff}
+.ti-chat-actions button:hover,.ti-chat-step button:hover{filter:brightness(.97);transform:translateY(-1px)}
+.ti-chat-step{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 12px 32px}
+.ti-chat-step>span{width:100%;font-size:9px;letter-spacing:1px;color:#9a8c79;font-weight:700}
+.ti-chat-step button{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:575px){.ti-chat-actions,.ti-chat-step{margin-left:0}}
