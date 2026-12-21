@@ -338,3 +338,22 @@ h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacin
     gap:1.25rem;
   }
 }
+
+
+/* Consistent breathing room between stacked cards on mobile across the site. */
+@media (max-width: 767.98px) {
+  #legacy-page .tc,
+  .tc,
+  .buggy-option {
+    margin-bottom: 1.25rem !important;
+  }
+  #legacy-page .home-tour-grid .tc {
+    margin-bottom: 0 !important;
+  }
+  .buggy-option-grid {
+    row-gap: 1.25rem !important;
+  }
+  .sec .row > [class*="col-"] {
+    margin-bottom: .25rem;
+  }
+}
