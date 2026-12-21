@@ -357,3 +357,35 @@ h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacin
     margin-bottom: .25rem;
   }
 }
+
+
+/* Hard spacing for mobile card wrappers — margin on the grid/flex item itself. */
+@media (max-width: 767.98px) {
+  #legacy-page .home-tour-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+  #legacy-page .home-tour-grid > [class*="col-"] {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    margin: 0 0 22px !important;
+    padding: 0 !important;
+  }
+  #legacy-page .home-tour-grid > [class*="col-"]:last-child {
+    margin-bottom: 0 !important;
+  }
+  .sec .row > [class*="col-"] {
+    margin-bottom: 22px !important;
+  }
+  .sec .row > [class*="col-"]:last-child {
+    margin-bottom: 0 !important;
+  }
+  .tc,
+  .buggy-option,
+  .tcell {
+    margin-bottom: 22px !important;
+  }
+}
