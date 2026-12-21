@@ -272,3 +272,69 @@ h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacin
     margin-top: .8rem !important;
   }
 }
+
+
+/* Homepage tour cards: use a real responsive grid instead of Bootstrap row sizing. */
+#legacy-page .home-tour-grid{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1.5rem;
+  margin:0;
+  align-items:start;
+}
+#legacy-page .home-tour-grid > [class*="col-"]{
+  display:block;
+  flex:none;
+  width:auto;
+  max-width:none;
+  min-width:0;
+  padding:0;
+  margin:0;
+}
+#legacy-page .home-tour-grid .tc{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  height:auto !important;
+  min-height:0;
+  max-height:none;
+  margin:0;
+  align-self:start;
+}
+#legacy-page .home-tour-grid .tc-img{
+  position:relative;
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:4 / 3;
+  flex:none;
+  overflow:hidden;
+}
+#legacy-page .home-tour-grid .tc-img img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  object-fit:cover;
+}
+#legacy-page .home-tour-grid .tc-b{
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+}
+#legacy-page .home-tour-grid .tc-act{margin-top:.8rem;}
+@media(max-width:991.98px){
+  #legacy-page .home-tour-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:575.98px){
+  #legacy-page .home-tour-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:1.25rem;
+  }
+}
