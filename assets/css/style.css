@@ -209,3 +209,66 @@ h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacin
 .buggy-option p{font-size:.88rem;color:var(--brown);margin:0 0 .7rem;}
 .buggy-option strong{font-size:1.2rem;color:var(--gold-d);}
 @media(max-width:767.98px){.buggy-option-grid{grid-template-columns:1fr;}}
+
+
+/* Final mobile card QA fix — keep each tour card content-driven on narrow screens. */
+@media (max-width: 575.98px) {
+  .sec .row.g-4 {
+    align-items: flex-start !important;
+    row-gap: 1.25rem !important;
+  }
+  .sec .row.g-4 > [class*="col-"] {
+    display: block !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: flex-start !important;
+  }
+  .sec .row.g-4 > [class*="col-"] > .tc,
+  .sec .row.g-4 .tc,
+  .sec .row.g-4 .tc.h-100 {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-self: flex-start !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+  }
+  .sec .row.g-4 .tc-img {
+    position: relative !important;
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 4 / 3 !important;
+    overflow: hidden !important;
+  }
+  .sec .row.g-4 .tc-img img {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: cover !important;
+  }
+  .sec .row.g-4 .tc-b {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 1rem 1.1rem 1.1rem !important;
+  }
+  .sec .row.g-4 .tc-act {
+    margin-top: .8rem !important;
+  }
+}
