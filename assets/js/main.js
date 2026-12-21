@@ -24,7 +24,7 @@ document.querySelectorAll('.bform').forEach(function(f){var d=f.elements.date;if
 f.addEventListener('submit',function(e){e.preventDefault();var err=$('.ferr',f),bad=[];f.querySelectorAll('[required]').forEach(function(i){var v=(i.value||'').trim(),ok=!!v;if(i.name==='phone')ok=/^[+\d][\d\s\-()]{6,}$/.test(v);i.classList.toggle('is-invalid',!ok);if(!ok)bad.push(i)});
 if(bad.length){err.hidden=false;err.textContent='Please complete the highlighted fields: '+bad.map(function(i){return i.closest('div').querySelector('label').textContent}).join(', ')+'.';bad[0].focus();return}
 err.hidden=true;var g=function(k){return f.elements[k]?f.elements[k].value.trim():''};
-var m='Hello, I would like to book: '+g('tour')+'\nDate: '+g('date')+'\nGuests: '+g('guests')+(g('name')?'\nName: '+g('name'):'')+(g('phone')?'\nPhone: '+g('phone'):'')+(g('hotel')?'\nPickup area: '+g('hotel'):'')+(g('email')?'\nEmail: '+g('email'):'')+(g('message')?'\nMessage: '+g('message'):'');
+var m='Hello, I would like to book: '+g('tour')+(g('buggy')?'\nBuggy option: '+g('buggy'):'')+'\nDate: '+g('date')+'\nGuests: '+g('guests')+(g('name')?'\nName: '+g('name'):'')+(g('phone')?'\nPhone: '+g('phone'):'')+(g('hotel')?'\nPickup area: '+g('hotel'):'')+(g('email')?'\nEmail: '+g('email'):'')+(g('message')?'\nMessage: '+g('message'):'');
 window.open('https://wa.me/'+f.dataset.wa+'?text='+encodeURIComponent(m),'_blank','noopener')})});
 document.querySelectorAll('.rvs').forEach(function(r){var t=r.querySelector('.rvs-track'),p=r.querySelector('[data-rv="-1"]'),n=r.querySelector('[data-rv="1"]');
 function st(){var c=t.querySelector('.rvc');return c.getBoundingClientRect().width+16}function u(){p.disabled=t.scrollLeft<4;n.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4}
